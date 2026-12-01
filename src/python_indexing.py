@@ -7,6 +7,21 @@ def count_letters(text: str) -> int:
     return len(text)
 
 
+def path_context(file_path: Path, project_root: Path) -> str:
+    """Path inside the indexed repository, e.g.
+    'docs/serving/data_parallel_deployment.md'.
+
+    The common prefix 'data/raw/vllm-0.10.1/' is left out: it is the same
+    for every chunk and would only add the words 'data' and 'raw'
+    everywhere."""
+    raw_dir = project_root / "data" / "raw"
+    try:
+        parts = Path(file_path).resolve().relative_to(raw_dir).parts[1:]
+    except ValueError:
+        parts = Path(file_path).parts
+    return "/".join(parts)
+
+
 def python_units(text: str, starts: list[int]) -> list[tuple[int, int]]:
     try:
         tree = ast.parse(text)
@@ -39,8 +54,8 @@ def pack_units(
     units: list[tuple[int, int]], max_chunk_size: int
 ) -> list[tuple[int, int]]:
 
-    chunks: list = []
-    current_chunk: list = []
+    chunks: list[tuple[int, int]] = []
+    current_chunk: list[tuple[int, int]] = []
     current_chunk_size = 0
 
     for start, end in units:
@@ -113,6 +128,7 @@ def python_indexer(file_path: Path, project_root: Path,
         return []
 
     relative_path = Path(file_path).relative_to(project_root).as_posix()
+    context = path_context(file_path, project_root)
     chunks: list[Chunk] = []
     starts = line_starts(text)
     units = python_units(text, starts)
@@ -123,6 +139,7 @@ def python_indexer(file_path: Path, project_root: Path,
                 file_path=relative_path,
                 first_character_index=start,
                 last_character_index=end,
-                text=text[start:end]
+                text=text[start:end],
+                context=context,
             ))
     return chunks

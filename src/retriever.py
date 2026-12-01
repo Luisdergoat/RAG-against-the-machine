@@ -1,5 +1,5 @@
 from models import Chunk, MinimalSource
-from tokenizer import tokenize
+from tokenizer import tokenize_query
 from pathlib import Path
 import json
 import bm25s
@@ -22,7 +22,7 @@ class Retriever():
             return
 
     def search(self, query: str, k: int) -> list[MinimalSource]:
-        query_tokens = tokenize(query)
+        query_tokens = tokenize_query(query)
         try:
             documents, scores = self.bm25.retrieve([query_tokens], k=k)
         except Exception as e:

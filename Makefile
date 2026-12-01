@@ -6,18 +6,18 @@ install:
 	uv sync
 
 run: install
-	uv run python3 $(ENTRY) $(ARGS)
+	uv run python3 -m $(ENTRY) $(ARGS)
 
 server-setup: install
-	uv run python3 src index --max_chunk_size 2000
-	uv run python3 src search_dataset --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json --k 10 --save_directory data/output/search_results/UnansweredQuestions
-	uv run python3 src search_dataset --dataset_path data/datasets/UnansweredQuestions/dataset_code_public.json --k 10 --save_directory data/output/search_results/UnansweredQuestions
+	uv run python3 -m src index --max_chunk_size 2000
+	uv run python3 -m src search_dataset --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json --k 10 --save_directory data/output/search_results/UnansweredQuestions
+	uv run python3 -m src search_dataset --dataset_path data/datasets/UnansweredQuestions/dataset_code_public.json --k 10 --save_directory data/output/search_results/UnansweredQuestions
 
 run-server: server-setup
 	uv run python3 -m uvicorn $(ENTRY).server.server:app --reload
 
 debug: install
-	uv run python3 -m pdb $(ENTRY) $(ARGS)
+	uv run python3 -m pdb -m $(ENTRY) $(ARGS)
 
 fclean: clean
 	rm -rf uv.lock
@@ -34,8 +34,8 @@ lint:
 	uv run mypy $(SRC)
 
 lint-strict:
-	uv run flake8 $(SRC) $(ENTRY)
-	uv run mypy $(SRC) $(ENTRY) --strict
+	uv run flake8 $(SRC)
+	uv run mypy $(SRC) --strict
 
 %:
 	@:

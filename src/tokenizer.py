@@ -1,5 +1,30 @@
 import re
 
+# Suffixes removed by the light stemmer, longest first, so that "formats",
+# "formatting" and "formatted" all end up as the same token.
+SUFFIXES = (
+    "ations", "ation", "ings", "ing", "ies", "ers", "er", "es", "ed", "s",
+    "ly",
+)
+
+# Words that appear in almost every question but say nothing about where
+# the answer is. They are only removed from questions, never from chunks.
+STOPWORDS = frozenset(
+    "a an the of in on for to and or is are be with by how what which where "
+    "when why who do does did you i can should vllm it its from that this "
+    "as at use used using".split()
+)
+
+
+def stem(word: str) -> str:
+    for suffix in SUFFIXES:
+        if len(word) > len(suffix) + 3 and word.endswith(suffix):
+            word = word[:-len(suffix)]
+            if suffix == "ies":
+                word += "y"
+            break
+    return word
+
 
 def tokenize(text: str) -> list[str]:
     tokens = []
@@ -30,6 +55,12 @@ def tokenize(text: str) -> list[str]:
             result.append(sub_token)
 
     for i in range(len(result)):
-        result[i] = result[i].lower()
+        result[i] = stem(result[i].lower())
 
     return result
+
+
+def tokenize_query(query: str) -> list[str]:
+    tokens = tokenize(query)
+    filtered = [token for token in tokens if token not in STOPWORDS]
+    return filtered if filtered else tokens

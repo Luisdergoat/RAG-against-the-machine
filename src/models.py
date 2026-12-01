@@ -7,6 +7,9 @@ class Chunk(BaseModel):
     first_character_index: int
     last_character_index: int
     text: str
+    # Extra words that are indexed together with the text (file path,
+    # headings), but are not part of the character range.
+    context: str = ""
 
 
 class MinimalSource(BaseModel):
