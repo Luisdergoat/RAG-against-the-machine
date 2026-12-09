@@ -23,6 +23,7 @@ fclean: clean
 	rm -rf uv.lock
 	rm -rf data/output
 	rm -rf data/processed
+	rm -rf .venv
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
